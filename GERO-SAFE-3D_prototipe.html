@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GERO-SAFE 3D | Virtual Home Safety</title>
+<style>
+:root{--navy:#17324d;--teal:#087e8b;--mint:#dff4ef;--cream:#f7f4ec;--ink:#203040;--muted:#657786;--orange:#e18a36;--red:#c84c4c}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial}
+header{background:linear-gradient(120deg,#17324d,#087e8b);color:white;padding:22px clamp(16px,4vw,48px)}
+header .tag{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.85}h1{margin:4px 0;font-size:clamp(25px,4vw,38px)}header p{max-width:850px;margin:6px 0 0;color:#e6f5f3}
+main{max-width:1180px;margin:22px auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:18px}
+.panel{background:white;border:1px solid #dce5e8;border-radius:16px;padding:18px;box-shadow:0 6px 20px #17324d0b}
+h2{font-size:19px;margin:0 0 10px;color:var(--navy)}h3{font-size:16px;margin:14px 0 7px;color:var(--navy)}
+.small{font-size:13px;color:var(--muted)}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button,.btn{border:0;border-radius:10px;padding:10px 13px;font-weight:650;background:var(--teal);color:white;cursor:pointer}
+button.secondary{background:#eaf1f3;color:var(--navy)}button.warn{background:#a94b36}button:focus,input:focus,textarea:focus{outline:3px solid #f3c16c;outline-offset:2px}
+.scene{height:430px;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(#d6e9ec 0 58%,#c4bba9 58%);border:1px solid #c9d6d9;perspective:900px}
+.room{position:absolute;inset:0;transform-style:preserve-3d}
+.backwall{position:absolute;left:12%;top:8%;width:76%;height:54%;background:#f3e8d5;border:7px solid #d3c4ad;box-shadow:inset 0 0 0 2px #fff9}
+.floor{position:absolute;left:7%;right:7%;bottom:-8%;height:54%;background:repeating-linear-gradient(0deg,#b89e7e 0 2px,#c9b392 2px 58px),repeating-linear-gradient(90deg,transparent 0 2px,#ad9474 2px 58px);transform:rotateX(48deg);transform-origin:top; border:5px solid #a88e6d}
+.window{position:absolute;left:18%;top:14%;width:22%;height:25%;background:linear-gradient(90deg,#9acbd7 48%,#f8f7e9 49% 52%,#9acbd7 53%);border:8px solid #fff;box-shadow:0 2px 6px #777}
+.door{position:absolute;right:17%;top:12%;width:15%;height:43%;background:#a8754f;border:7px solid #875c3c;border-radius:4px 4px 0 0}
+.bed{position:absolute;left:17%;bottom:24%;width:36%;height:24%;background:#6f9da6;border:8px solid #e9e3d8;border-radius:8px;transform:skewY(-5deg);box-shadow:8px 9px 0 #927b62}
+.pillow{position:absolute;left:21%;bottom:40%;width:13%;height:8%;background:#f7f1e8;border-radius:8px;transform:rotate(-4deg)}
+.rug{position:absolute;right:18%;bottom:14%;width:28%;height:18%;background:#b56d58;border:5px solid #e9c8a9;transform:skewY(-8deg)}
+.lamp{position:absolute;right:24%;top:24%;width:7px;height:100px;background:#725b42}
+.lamp:before{content:"";position:absolute;top:-18px;left:-19px;border-left:23px solid transparent;border-right:23px solid transparent;border-bottom:25px solid #e6b85c}
+.hotspot{position:absolute;width:34px;height:34px;border-radius:50%;background:#d94d42;color:white;border:3px solid white;box-shadow:0 2px 12px #0005;font-weight:800;z-index:4}
+.hotspot[data-id="r1"]{left:45%;bottom:28%}.hotspot[data-id="r2"]{right:25%;bottom:18%}.hotspot[data-id="r3"]{right:18%;top:42%}.hotspot[data-id="r4"]{left:18%;top:48%}
+.hotspot.seen{background:#16856f}.scene-label{position:absolute;left:12px;top:12px;background:#17324ddd;color:white;padding:6px 10px;border-radius:8px;font-size:12px;z-index:5}
+.scene.vr{height:520px;filter:saturate(1.1)}.scene.vr .room{transform:scale(1.08) rotateY(-4deg)}.scene.vr:after{content:"MODE EKSPLORASI IMERSIF • gunakan tombol area";position:absolute;bottom:10px;left:10px;background:#17324ddd;color:#fff;padding:7px 10px;border-radius:8px;font-size:11px}
+.ar-layer{display:none;position:absolute;inset:0;background:#172a3544;z-index:8;color:white;padding:18px}
+.ar-layer.active{display:block}.ar-card{position:absolute;left:12px;bottom:12px;max-width:270px;background:#102d3de8;padding:12px;border-radius:12px}
+video#camera{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:7}
+.info{background:#f4f8f8;border-radius:12px;padding:14px;margin-top:12px;min-height:118px}
+.chip{display:inline-block;background:#e8f2f2;color:#17636a;border-radius:30px;padding:4px 9px;font-size:12px;margin:2px}
+ul{padding-left:20px;margin:6px 0}.risklist{display:grid;gap:8px}.riskitem{display:flex;align-items:flex-start;gap:8px;background:#f7f9fa;border:1px solid #e4ebed;padding:9px;border-radius:9px}
+.riskitem input{margin-top:4px;transform:scale(1.15)}.riskitem label{cursor:pointer}
+textarea,input[type=text]{width:100%;border:1px solid #cbd7da;border-radius:9px;padding:10px;font:inherit}
+textarea{min-height:92px;resize:vertical}.score{font-size:24px;font-weight:800;color:var(--teal)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi div{background:#f1f7f6;border-radius:10px;padding:10px;text-align:center}
+.notice{background:#fff7e8;border-left:4px solid var(--orange);padding:10px 12px;border-radius:7px;font-size:13px}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:#647581;font-size:12px}
+@media(max-width:850px){main{grid-template-columns:1fr}.scene{height:360px}.kpi{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<header><div class="tag">Media Pembelajaran Interaktif • Keperawatan Gerontik</div><h1>GERO-SAFE 3D</h1><p>Virtual Home Safety & Geriatric Assessment — simulasi identifikasi risiko jatuh dan keselamatan lingkungan rumah lansia.</p></header>
+<main>
+<section class="panel">
+<h2>01 · Eksplorasi rumah lansia</h2>
+<p class="small">Pilih penanda merah pada area simulasi untuk mempelajari potensi bahaya. Prototipe ini menggunakan ruang 3D bergaya ilustratif dan hotspot interaktif.</p>
+<div class="toolbar">
+<button id="vrBtn" onclick="toggleVR()">◉ Mode eksplorasi imersif</button>
+<button class="secondary" onclick="toggleAR()">▣ Tampilkan overlay AR</button>
+<button class="secondary" onclick="startCamera()">▧ Coba kamera AR</button>
+<button class="secondary" onclick="stopCamera()">Tutup kamera</button>
+</div>
+<div class="scene" id="scene" aria-label="Ilustrasi ruang tidur lansia dengan penanda risiko">
+ <div class="room">
+  <div class="backwall"></div><div class="window"></div><div class="door"></div><div class="floor"></div>
+  <div class="bed"></div><div class="pillow"></div><div class="rug"></div><div class="lamp"></div>
+  <button class="hotspot" data-id="r1" onclick="showRisk('r1')" aria-label="Karpet lepas">1</button>
+  <button class="hotspot" data-id="r2" onclick="showRisk('r2')" aria-label="Jalur berjalan terhalang">2</button>
+  <button class="hotspot" data-id="r3" onclick="showRisk('r3')" aria-label="Pencahayaan">3</button>
+  <button class="hotspot" data-id="r4" onclick="showRisk('r4')" aria-label="Akses dari tempat tidur">4</button>
+ </div>
+ <div class="scene-label">AREA: KAMAR TIDUR</div>
+ <video id="camera" autoplay playsinline></video>
+ <div class="ar-layer" id="arLayer"><strong>AR OVERLAY • PENANDA RISIKO</strong><p>Penanda digital menunjukkan objek yang perlu diperiksa. Arahkan perhatian pada karpet, jalur berjalan, pencahayaan, dan akses tempat tidur.</p><div class="ar-card" id="arCard">Pilih hotspot untuk melihat rekomendasi keselamatan.</div></div>
+</div>
+<div class="info" id="riskInfo"><strong>Petunjuk eksplorasi</strong><p>Pilih salah satu angka pada ilustrasi. Catat temuan dan pikirkan bagaimana kondisi tersebut dapat memengaruhi keselamatan lansia.</p></div>
+<h3>Catatan analisis mahasiswa</h3>
+<textarea id="studentNotes" placeholder="Contoh: Karpet kecil yang tidak memiliki alas antiselip berpotensi bergeser saat diinjak..."></textarea>
+<div class="toolbar"><button onclick="saveFinding()">Simpan temuan</button><button class="secondary" onclick="resetFindings()">Reset pilihan</button></div>
+<div id="saved" class="small">Belum ada temuan tersimpan.</div>
+</section>
+<aside class="panel">
+<h2>02 · Profil kasus</h2>
+<p><strong>Ibu S, 72 tahun</strong> tinggal bersama keluarga di rumah satu lantai. Mengeluh kadang merasa tidak stabil saat berjalan ke kamar mandi pada malam hari. Memiliki riwayat satu kali hampir jatuh dalam tiga bulan terakhir. Menggunakan sandal rumah yang longgar.</p>
+<div class="kpi"><div><div class="score">72</div><small>Usia (tahun)</small></div><div><div class="score">1</div><small>Near-fall</small></div><div><div class="score">Malam</div><small>Situasi rawan</small></div></div>
+<h3>03 · Checklist faktor risiko lingkungan</h3>
+<div class="risklist" id="checklist">
+<div class="riskitem"><input type="checkbox" id="c1"><label for="c1">Karpet kecil mudah bergeser / tidak antiselip</label></div>
+<div class="riskitem"><input type="checkbox" id="c2"><label for="c2">Jalur berjalan terhalang barang</label></div>
+<div class="riskitem"><input type="checkbox" id="c3"><label for="c3">Pencahayaan malam kurang</label></div>
+<div class="riskitem"><input type="checkbox" id="c4"><label for="c4">Tidak tersedia pegangan pada area yang diperlukan</label></div>
+<div class="riskitem"><input type="checkbox" id="c5"><label for="c5">Alas kaki longgar / tidak stabil</label></div>
+</div>
+<div class="toolbar"><button onclick="scoreChecklist()">Evaluasi checklist</button></div>
+<div class="info" id="checkResult">Pilih faktor yang ditemukan, lalu tekan “Evaluasi checklist”. Skor ini hanya latihan identifikasi, bukan instrumen klinis tervalidasi.</div>
+<h3>04 · Asisten belajar GenAI</h3>
+<p class="small">Susun temuan terlebih dahulu. Tombol di bawah menyiapkan prompt kontekstual untuk dibuka di ChatGPT. Mahasiswa dapat meninjau, mengedit, lalu mengirim prompt tersebut.</p>
+<textarea id="aiPrompt" readonly>Anda adalah tutor pembelajaran Keperawatan Gerontik. Bantu mahasiswa menganalisis kasus lansia secara edukatif. Bedakan faktor risiko intrinsik dan ekstrinsik, tentukan prioritas keselamatan, ajukan pertanyaan penalaran, dan berikan umpan balik berdasarkan prinsip pencegahan jatuh. Jangan membuat diagnosis pasti tanpa data yang cukup. Kasus: Ibu S, 72 tahun, merasa tidak stabil berjalan ke kamar mandi pada malam hari, pernah hampir jatuh, dan memakai sandal longgar.</textarea>
+<div class="toolbar"><button onclick="prepareAI()">Perbarui prompt dari temuan</button><button class="secondary" onclick="copyPrompt()">Salin prompt</button><button class="secondary" onclick="openAI()">Buka ChatGPT</button></div>
+<div class="notice">Catatan transparansi: fitur GenAI pada prototipe ini menggunakan alur hand-off prompt ke ChatGPT, bukan API AI tertanam. Respons generatif muncul setelah pengguna mengirim prompt pada layanan AI.</div>
+<h3>05 · Uji pemahaman</h3>
+<p><strong>Temuan:</strong> Karpet kecil mudah bergeser terletak pada jalur berjalan menuju kamar mandi. Tindakan awal yang paling tepat adalah ...</p>
+<div class="risklist">
+<label class="riskitem"><input type="radio" name="quiz" value="a"> A. Meminta lansia berjalan lebih cepat agar tidak terlalu lama berdiri.</label>
+<label class="riskitem"><input type="radio" name="quiz" value="b"> B. Mengamankan atau menyingkirkan karpet dan memastikan jalur berjalan bebas hambatan.</label>
+<label class="riskitem"><input type="radio" name="quiz" value="c"> C. Membatasi seluruh aktivitas berjalan lansia.</label>
+</div>
+<div class="toolbar"><button onclick="checkQuiz()">Periksa jawaban</button></div><div id="quizResult" class="info">Pilih satu jawaban.</div>
+</aside>
+</main>
+<footer>GERO-SAFE 3D • Prototipe akademik untuk pembelajaran. Bukan alat diagnosis, skrining klinis tervalidasi, atau pengganti pengkajian langsung oleh tenaga kesehatan. Untuk demonstrasi kamera AR, akses melalui HTTPS dan berikan izin kamera pada browser.</footer>
+<script>
+const risks={
+r1:{title:"1. Karpet kecil mudah bergeser",type:"Bahaya lingkungan",desc:"Karpet tanpa alas antiselip dapat bergeser dan menjadi pemicu tersandung, terutama ketika lansia berjalan pada malam hari.",action:"Singkirkan karpet yang tidak diperlukan atau gunakan alas antiselip yang terpasang kuat. Pastikan jalur berjalan tetap rata.",prompt:"karpet kecil mudah bergeser pada jalur berjalan"},
+r2:{title:"2. Jalur berjalan terhalang",type:"Bahaya lingkungan",desc:"Barang yang diletakkan pada jalur berjalan dapat meningkatkan risiko tersandung, khususnya pada lansia dengan gangguan keseimbangan atau penglihatan.",action:"Rapikan kabel dan barang, sediakan jalur berjalan yang lapang, dan letakkan benda yang sering digunakan dalam jangkauan.",prompt:"jalur berjalan terhalang barang"},
+r3:{title:"3. Pencahayaan malam",type:"Bahaya lingkungan",desc:"Pencahayaan yang kurang menyulitkan lansia mengenali perubahan permukaan dan hambatan saat menuju kamar mandi.",action:"Sediakan lampu malam atau sensor cahaya dari tempat tidur menuju kamar mandi dan pastikan sakelar mudah dijangkau.",prompt:"pencahayaan malam kurang"},
+r4:{title:"4. Akses dari tempat tidur",type:"Kebutuhan keselamatan",desc:"Perpindahan dari posisi berbaring ke berdiri dapat memerlukan penyesuaian postur. Pusing saat berdiri perlu dikaji lebih lanjut.",action:"Kaji riwayat pusing, kemampuan transfer, tekanan darah ortostatik sesuai indikasi, serta kebutuhan alat bantu atau pegangan yang tepat.",prompt:"akses dan perpindahan dari tempat tidur"}
+};
+let currentRisk=null,findings=[];
+function showRisk(id){currentRisk=id;let r=risks[id];document.getElementById('riskInfo').innerHTML=`<span class="chip">${r.type}</span><h3>${r.title}</h3><p>${r.desc}</p><p><b>Rekomendasi:</b> ${r.action}</p>`;document.getElementById('arCard').innerHTML=`<b>${r.title}</b><br>${r.action}`;document.querySelectorAll('.hotspot').forEach(x=>x.classList.toggle('seen',x.dataset.id===id));}
+function toggleVR(){let s=document.getElementById('scene');s.classList.toggle('vr');document.getElementById('vrBtn').textContent=s.classList.contains('vr')?'Keluar mode eksplorasi':'◉ Mode eksplorasi imersif';}
+function toggleAR(){document.getElementById('arLayer').classList.toggle('active');}
+async function startCamera(){let v=document.getElementById('camera');try{let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});v.srcObject=stream;v.style.display='block';document.getElementById('arLayer').classList.add('active');document.getElementById('arCard').textContent='Kamera aktif. Ini demonstrasi overlay informasi; penanda belum melakukan pelacakan objek otomatis.';}catch(e){alert('Kamera tidak dapat diakses. Pastikan menggunakan HTTPS dan izinkan akses kamera. Anda tetap dapat mencoba overlay AR simulasi.');}}
+function stopCamera(){let v=document.getElementById('camera');if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;}v.style.display='none';}
+function saveFinding(){if(!currentRisk){alert('Pilih hotspot terlebih dahulu.');return;}if(!findings.includes(currentRisk))findings.push(currentRisk);document.getElementById('saved').textContent='Temuan tersimpan: '+findings.map(x=>risks[x].title).join('; ');}
+function resetFindings(){findings=[];document.getElementById('saved').textContent='Belum ada temuan tersimpan.';document.querySelectorAll('.hotspot').forEach(x=>x.classList.remove('seen'));}
+function scoreChecklist(){let n=[...document.querySelectorAll('#checklist input')].filter(x=>x.checked).length;document.getElementById('checkResult').innerHTML=`<b>${n} faktor lingkungan teridentifikasi.</b><p>${n>=3?'Diskusikan prioritas pengendalian dan kebutuhan pengkajian multifaktorial.':n>0?'Tinjau kembali seluruh area rumah dan faktor risiko lain.':'Belum ada faktor yang dipilih. Lakukan observasi ulang.'}</p><small>Jumlah centang bukan skor risiko klinis.</small>`;}
+function prepareAI(){let checked=[...document.querySelectorAll('#checklist input:checked')].map(x=>x.parentElement.innerText.trim());let f=findings.map(x=>risks[x].prompt);let notes=document.getElementById('studentNotes').value;let prompt=`Anda adalah tutor pembelajaran Keperawatan Gerontik. Bantu saya menganalisis kasus berikut secara edukatif.\n\nKasus: Ibu S, 72 tahun, merasa tidak stabil berjalan ke kamar mandi pada malam hari, pernah hampir jatuh dalam tiga bulan terakhir, dan menggunakan sandal longgar.\n\nTemuan hotspot: ${f.join('; ')||'Belum ada hotspot disimpan'}.\nChecklist lingkungan: ${checked.join('; ')||'Belum ada pilihan'}.\nCatatan mahasiswa: ${notes||'Belum ada catatan'}.\n\nTugas Anda: (1) kelompokkan faktor intrinsik dan ekstrinsik; (2) tentukan tiga prioritas pengkajian lanjutan beserta alasannya; (3) usulkan intervensi keselamatan rumah yang realistis dan melibatkan keluarga; (4) ajukan dua pertanyaan reflektif; (5) beri umpan balik terhadap penalaran saya. Jangan menetapkan diagnosis klinis pasti atau menganggap checklist ini instrumen tervalidasi. Tandai informasi yang masih perlu dikaji.`;document.getElementById('aiPrompt').value=prompt;}
+async function copyPrompt(){let t=document.getElementById('aiPrompt').value;try{await navigator.clipboard.writeText(t);alert('Prompt disalin. Buka ChatGPT dan tempelkan prompt.');}catch(e){document.getElementById('aiPrompt').select();alert('Silakan salin prompt yang sudah dipilih.');}}
+function openAI(){window.open('https://chatgpt.com/','_blank','noopener');}
+function checkQuiz(){let a=document.querySelector('input[name="quiz"]:checked');let el=document.getElementById('quizResult');if(!a){el.textContent='Pilih jawaban terlebih dahulu.';return;}el.innerHTML=a.value==='b'?'<b>Benar.</b> Mengendalikan bahaya lingkungan merupakan tindakan awal yang langsung menurunkan paparan risiko. Pengkajian faktor individu tetap perlu dilanjutkan.':'<b>Belum tepat.</b> Prioritaskan pengendalian bahaya lingkungan dan pertahankan mobilitas aman; pembatasan aktivitas bukan solusi rutin.';}
+</script></body></html>
